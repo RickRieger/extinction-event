@@ -34,3 +34,21 @@ ul li {
 #burn * {
   margin: 5px;
 }
+
+/* ----- Added in 2026: fit small screens such as phones ----- */
+
+/* Six 162px pictures in one row are about 1000px wide. Let them wrap
+   onto more rows instead of making the page scroll sideways. */
+#row {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* With the pictures wrapped, the page can be taller than 1200px, so let
+   it grow instead of overlapping. */
+.app {
+  height: auto;
+  min-height: 1200px;
+  padding: 0 16px;
+}

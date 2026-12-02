@@ -1,5 +1,108 @@
 # Extinction Event
 
+### 🔗 Live site: **[rickrieger.github.io/extinction-event](https://rickrieger.github.io/extinction-event/)**
+
+An **event listener** exercise from the **Code Immersives** bootcamp in New York City (**March 2021**), two days after [DOMosaur](https://github.com/RickRieger/domosaur). It was forked from the instructor's repo. The page has two lists of dinosaur names and a row of dinosaur pictures, and [`main.js`](main.js) makes each one react to clicks. The instructor's original instructions are kept under [Original assignment](#original-assignment-from-the-instructor) below.
+
+**Try it:**
+
+- Click a name in the numbered list to cross it out.
+- Click a name in the bulleted list to fade it away.
+- Click a picture to watch it shrink to nothing.
+- Press **METEOR ME** to do all of that to everything at once.
+
+## What it practices
+
+DOMosaur put one listener on one element. This exercise puts **the same listener on many elements**, and the new piece is the **`event` object**. The browser passes it to every listener, and `event.target` is the element that was actually clicked. So a single function can handle every item in a list:
+
+```js
+function crossOutClicked(event) {
+  crossOut(event.target);          // whichever <li> was clicked
+}
+
+orderedListItems.forEach(function (listItem) {
+  listItem.addEventListener('click', crossOutClicked);
+});
+```
+
+`querySelectorAll` returns a `NodeList`, which has its own `forEach`, so there's no need to turn it into an array first.
+
+**METEOR ME** is the opposite case. It doesn't care which element was clicked, because it changes all of them. It's one function, attached once, that loops through all three sets:
+
+```js
+function meteorMe() {
+  orderedListItems.forEach(crossOut);
+  unorderedListItems.forEach(fadeAway);
+  images.forEach(collapse);
+}
+meteorButton.addEventListener('click', meteorMe);
+```
+
+Notice `forEach(crossOut)`, with no parentheses after `crossOut`. That passes the helper function itself, and `forEach` calls it once for each element.
+
+**The animation is all CSS.** `style.css` has `transition: 2s opacity` on the bulleted items and `transition: 2s width` on the pictures. So when JavaScript sets `opacity` to 0 or `width` to 0px, the browser animates the change over two seconds. The JavaScript only says where things should end up.
+
+## Run it
+
+It's a static page, so there's nothing to install: open `index.html` in a browser. It's published with **GitHub Pages** from the `master` branch.
+
+## Cleanup log
+
+### 2026-12-02
+
+My commits were "finished", then "WTHeck" and "slight change" ten minutes later. Everything worked: each kind of click and the METEOR ME button. In "WTHeck" I also fixed the instructor's README, where two sub-points in the walkthrough were indented unevenly and GitHub showed part of it as a code block. That 2021 fix is kept below. The changes here are about doing it the way the walkthrough describes, plus the page itself.
+
+**1. One METEOR ME function instead of 45 listeners**
+
+*Why:* step 4 of the walkthrough asks for one function that loops through all three sets, attached to the button once. Mine looped through each set and attached a **separate listener for every item**: 15 + 15 + 6 = 45 functions on one button. It worked, but each click ran 45 functions to do one job. Now it's one `meteorMe` function (shown above).
+
+Before (one of three loops like this):
+
+```js
+for (const listItem of orderedList) {
+    button.addEventListener('click', function () {
+     listItem.style.textDecoration = 'line-through';
+    });
+  }
+```
+
+After:
+
+```js
+function meteorMe() {
+  orderedListItems.forEach(crossOut);
+  unorderedListItems.forEach(fadeAway);
+  images.forEach(collapse);
+}
+meteorButton.addEventListener('click', meteorMe);
+```
+
+**2. Single clicks use `event.target`, and the stretch goals are done**
+
+*Why:* steps 1–3 introduce `event.target`, but I created a new function for every item instead, each one remembering its own item. That works too, but it skipped the exercise's main new idea. Now each list has one listener function that reads `event.target`. I also did the two **stretch goals, in 2026**: `forEach` instead of `for...of`, and helper functions (`crossOut`, `fadeAway`, `collapse`) so each style change is written once and shared by the single clicks and METEOR ME. I removed a commented-out experiment at the end of the file. Behavior is unchanged; I checked each click and the button in a browser.
+
+**3. Made the pictures smaller and added alt text**
+
+*Why:* these are the same six pictures as DOMosaur, up to 1920 pixels wide (**2.6 MB** in total) but shown at 162 pixels. They're replaced with the same 800-pixel copies used there (about **417 KB**). None had **alt text** for screen readers, so I added it. The page title said "Indomitable", left over from the DOMosaur starter; it now says "Extinction Event".
+
+**4. The page fits on phones**
+
+*Why:* six 162px pictures in one row are about 1000px wide, so on a phone the page scrolled sideways. The row now wraps onto more lines, and the page can grow past its fixed 1200px height so the wrapped rows don't overlap. The guidelines said not to change `style.css` for the exercise, so this is a separate block at the end of the file, labeled as 2026. I checked at 375px wide: no sideways scroll.
+
+**5. Small cleanups**
+
+*Why:* a stray `.` after the last `</li>` showed on the page as a lone dot under the numbered list, so I removed it. The `.vscode` folder only set an editor extension's port on my computer, so I removed it too.
+
+**6. Updated the live site and added this README**
+
+*Why:* the page was already on GitHub Pages, so the live site now shows these changes. The instructor's link to the finished example has a typo (`extinciton`) and returns 404; the working address is [extinction-event-solution.surge.sh](http://extinction-event-solution.surge.sh/). The instructor's text below is left as it was.
+
+---
+
+## Original assignment (from the instructor)
+
+### Extinction Event
+
 We'll start at the uninteractive website that is our [starting point](http://extinction-event-starting-point.surge.sh/) and end up at this highly interactive (if not revolutionary) [web app](http://extinciton-event-solution.surge.sh/).
 
 In between, we'll be adding a fair amount of JavaScript to make that happen!
